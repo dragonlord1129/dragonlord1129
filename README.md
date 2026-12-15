@@ -4,15 +4,21 @@ I build RISC-V processors and GPUs in Verilog and SystemVerilog. I study Electro
 
 [Portfolio](https://bibhavjha1129.com.np/) · [LinkedIn](https://www.linkedin.com/in/bibhav-jha-9a84b8210/)
 
-## What does it cost to copy data to a GPU?
+## When does it help a CPU and GPU to share SRAM?
 
-I connected a five-stage RISC-V CPU and a 16-lane GPU to the same 16 KiB of banked SRAM. To measure what sharing bought me, I ran the same kernels on a second design where the CPU copied inputs and results between private memories.
+I built a five-stage RISC-V CPU and a 16-lane GPU around 16 KiB of SRAM. To measure the cost of moving data, I ran the same 16 × 16 matrix multiplication three ways. In each simulation, the CPU polled a status register and timing ended once the result was available to the host.
 
-For a **16 × 16 matrix multiplication**, the GPU itself spent more cycles busy with shared memory (5,281 versus 4,248). Yet the complete job fell from **13,498 to 5,301 cycles** because the CPU could skip the copies. The simulation counts include launch and polling and end when the CPU can read the results.
+| How the CPU and GPU exchange data | Cycles to finish |
+| --- | ---: |
+| CPU copies buffers between private memories | 13,494 |
+| A 32-bit DMA engine copies the buffers | 5,869 |
+| CPU and GPU access the same SRAM | **4,267** |
 
-[![Simulated job times with shared SRAM as a fraction of the split-memory design across matrix multiplication, FIR filtering, convolution and strided updates.](https://raw.githubusercontent.com/dragonlord1129/Unified-memory-architecture/main/research/figures/comparisons/runtime.png)](https://github.com/dragonlord1129/Unified-memory-architecture/blob/main/research/architecture-results.md)
+All three shared-memory controllers tied when the CPU only polled status. When I added concurrent CPU reads to scratch bank 7, the controller that could serve the CPU and GPU on different banks in the same cycle finished in **4,441 cycles**, versus **5,301** with one request at a time. That flexibility cost **486 extra LUTs** on the routed Kria K24 addition build.
 
-[Explore the RTL and firmware](https://github.com/dragonlord1129/Unified-memory-architecture) · [Follow the data paths](https://github.com/dragonlord1129/Unified-memory-architecture/blob/main/report/architecture/README.md) · [Read the benchmarks and FPGA timing results](https://github.com/dragonlord1129/Unified-memory-architecture/blob/main/research/architecture-results.md)
+[![Comparison of host polling and concurrent memory requests across the shared SRAM controllers.](https://raw.githubusercontent.com/dragonlord1129/Unified-memory-architecture/main/research/bank_study/figures/polling-contention.png)](https://github.com/dragonlord1129/Unified-memory-architecture/blob/main/research/bank_study/README.md)
+
+[Read the bank arbitration and DMA study](https://github.com/dragonlord1129/Unified-memory-architecture/blob/main/research/bank_study/README.md) · [Follow the architecture in 21 diagrams](https://github.com/dragonlord1129/Unified-memory-architecture/blob/main/report/architecture/README.md) · [Explore the RTL and firmware](https://github.com/dragonlord1129/Unified-memory-architecture)
 
 ## Explore the hardware
 
