@@ -6,7 +6,11 @@ I build RISC-V processors and GPUs in Verilog and SystemVerilog. I study Electro
 
 ## When does it help a CPU and GPU to share SRAM?
 
-I built a five-stage RISC-V CPU and a 16-lane GPU around 16 KiB of SRAM. To measure the cost of moving data, I ran the same 16 × 16 matrix multiplication three ways. In each simulation, the CPU polled a status register and timing ended once the result was available to the host.
+I built a five-stage RISC-V CPU and a 16-lane GPU around 16 KiB of SRAM. The CPU writes the inputs into shared memory and launches the GPU. The GPU reads those inputs and writes its results back into the same SRAM for the CPU to read.
+
+[![The RISC-V CPU and 16-lane GPU send memory requests through an arbiter to 16 shared SRAM banks.](https://raw.githubusercontent.com/dragonlord1129/Unified-memory-architecture/main/research/bank_study/figures/architecture.png)](https://github.com/dragonlord1129/Unified-memory-architecture/blob/main/research/bank_study/figures/architecture.svg)
+
+To measure the cost of moving data, I ran the same 16 × 16 matrix multiplication three ways. In each simulation, the CPU polled a status register and timing ended once the result was available to the host.
 
 | How the CPU and GPU exchange data | Cycles to finish |
 | --- | ---: |
