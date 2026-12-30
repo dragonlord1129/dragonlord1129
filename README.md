@@ -19,6 +19,8 @@ For mixed arithmetic, **one more launch changed which design finished first**. T
 | 11 | **21,067** | 21,140 |
 | 12 | 22,983 | **22,592** |
 
+[![KD240 firmware cycles, DMA minus shared SRAM. DMA becomes faster at 12 launches for mixed arithmetic, 20 for matrix multiplication and 23 for paced matrix multiplication.](assets/kd240-crossover.png)](https://github.com/dragonlord1129/Unified-memory-architecture/blob/main/results/cal/revalidation/KD240_Results.ipynb)
+
 The crossover depended on the workload. For matrix multiplication, DMA first pulled ahead between 19 and 20 launches. For paced matrix multiplication, it happened between 22 and 23. Across **12 FPGA images and 1,440 hardware batches**, I checked **737,280 output words** with zero mismatches. [Board results and captures](https://github.com/dragonlord1129/Unified-memory-architecture/tree/main/results/cal/revalidation) · [Executed PYNQ notebook](https://github.com/dragonlord1129/Unified-memory-architecture/blob/main/results/cal/revalidation/KD240_Results.ipynb)
 
 I also timed complete optical frames. Grouping tiles that share input windows cut median shared-memory latency from **297.64 to 152.00 ms** across 24 paired inputs. Grouped DMA took **155.87 ms**, and NumPy on the board’s ARM processor was fastest at **5.44 ms**. [Optical benchmark and timing method](https://github.com/dragonlord1129/Unified-memory-architecture/blob/main/results/cal/revalidation/optical.md)
